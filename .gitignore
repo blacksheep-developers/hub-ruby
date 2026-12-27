@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+bin/
+obj/
+target/
+vendor/
+dist/
+*.gem
+.env
