@@ -1,0 +1,32 @@
+name: Publish
+
+# Started by hand, from main only: a published version can never be replaced. RubyGems trusts this
+# file by its name, so no token is stored anywhere.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HUB_TEST_URL: http://127.0.0.1:8765/api/developer/v1
+      HUB_API_KEY: bsk_test_full
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with: { ruby-version: "3.4" }
+      - name: Test against the stand-in Hub
+        run: |
+          python3 mock/server.py 8765 &
+          timeout 20 sh -c 'until nc -z 127.0.0.1 8765; do sleep 0.2; done'
+          ruby -w -Ilib test/hub_test.rb
+      - run: gem build blacksheep-hub.gemspec --strict --output blacksheep-hub.gem
+      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with: { owner: "260171" }
+      - run: gem push blacksheep-hub.gem

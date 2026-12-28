@@ -4,6 +4,7 @@ require "blacksheep_hub"
 require "json"
 require "openssl"
 require_relative "every"
+require_relative "examples"
 require_relative "samples"
 
 def client(key = "bsk_test_full", **options)
@@ -25,6 +26,7 @@ every(hub)
 every(client("bsk_test_empty"))
 
 Samples.connect
+examples(hub)
 %i[read write errors buy].each { |name| Samples.public_send(name, hub) }
 
 same [1, 2, 3, 4, 5], hub.contacts.all(limit: 2).map { |c| c[:id] }
