@@ -2,7 +2,7 @@
 
 Gem::Specification.new do |s|
   s.name = "blacksheep-hub"
-  s.version = "1.0.0"
+  s.version = "1.1.0"
   s.summary = "The Black Sheep Hub API for Ruby"
   s.authors = ["StepStone Realty, LLC"]
   s.license = "MIT"

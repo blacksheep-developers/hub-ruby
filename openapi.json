@@ -3,7 +3,7 @@
   "info": {
     "title": "Black Sheep Hub API",
     "description": "Build tools for StepStone agents on their Black Sheep Hub CRM.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "servers": [
     {
@@ -4366,6 +4366,119 @@
             ],
             "title": "Priority"
           },
+          "earnest_money_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earnest Money Due Date"
+          },
+          "option_end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option End Date"
+          },
+          "inspection_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inspection Date"
+          },
+          "title_commitment_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Commitment Due Date"
+          },
+          "title_objection_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Objection Due Date"
+          },
+          "financing_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Financing Due Date"
+          },
+          "assignment_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Due Date"
+          },
+          "buyer_earnest_money_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer Earnest Money Due Date"
+          },
+          "dates_done": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "earnest_money_due_date",
+                "option_end_date",
+                "inspection_date",
+                "title_commitment_due_date",
+                "title_objection_due_date",
+                "financing_due_date",
+                "assignment_due_date",
+                "buyer_earnest_money_due_date"
+              ]
+            },
+            "type": "array",
+            "title": "Dates Done"
+          },
           "archived": {
             "type": "boolean",
             "title": "Archived"
@@ -4406,6 +4519,15 @@
           "source",
           "probability",
           "priority",
+          "earnest_money_due_date",
+          "option_end_date",
+          "inspection_date",
+          "title_commitment_due_date",
+          "title_objection_due_date",
+          "financing_due_date",
+          "assignment_due_date",
+          "buyer_earnest_money_due_date",
+          "dates_done",
           "archived",
           "created_at",
           "updated_at"
@@ -4632,6 +4754,136 @@
               }
             ],
             "title": "Priority"
+          },
+          "earnest_money_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earnest Money Due Date",
+            "description": "Earnest money and option fee"
+          },
+          "option_end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option End Date",
+            "description": "End of the option period"
+          },
+          "inspection_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inspection Date",
+            "description": "Inspection or walkthrough"
+          },
+          "title_commitment_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Commitment Due Date",
+            "description": "Title commitment"
+          },
+          "title_objection_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Objection Due Date",
+            "description": "Title objections"
+          },
+          "financing_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Financing Due Date",
+            "description": "Financing approval"
+          },
+          "assignment_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Due Date",
+            "description": "Assignment signed by"
+          },
+          "buyer_earnest_money_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer Earnest Money Due Date",
+            "description": "Your buyer's earnest money"
+          },
+          "dates_done": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "earnest_money_due_date",
+                    "option_end_date",
+                    "inspection_date",
+                    "title_commitment_due_date",
+                    "title_objection_due_date",
+                    "financing_due_date",
+                    "assignment_due_date",
+                    "buyer_earnest_money_due_date"
+                  ]
+                },
+                "type": "array",
+                "maxItems": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dates Done",
+            "description": "The dates already met. Replaces the list"
           },
           "title": {
             "type": "string",
@@ -4902,6 +5154,136 @@
               }
             ],
             "title": "Priority"
+          },
+          "earnest_money_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earnest Money Due Date",
+            "description": "Earnest money and option fee"
+          },
+          "option_end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option End Date",
+            "description": "End of the option period"
+          },
+          "inspection_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inspection Date",
+            "description": "Inspection or walkthrough"
+          },
+          "title_commitment_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Commitment Due Date",
+            "description": "Title commitment"
+          },
+          "title_objection_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Objection Due Date",
+            "description": "Title objections"
+          },
+          "financing_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Financing Due Date",
+            "description": "Financing approval"
+          },
+          "assignment_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Due Date",
+            "description": "Assignment signed by"
+          },
+          "buyer_earnest_money_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer Earnest Money Due Date",
+            "description": "Your buyer's earnest money"
+          },
+          "dates_done": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "earnest_money_due_date",
+                    "option_end_date",
+                    "inspection_date",
+                    "title_commitment_due_date",
+                    "title_objection_due_date",
+                    "financing_due_date",
+                    "assignment_due_date",
+                    "buyer_earnest_money_due_date"
+                  ]
+                },
+                "type": "array",
+                "maxItems": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dates Done",
+            "description": "The dates already met. Replaces the list"
           },
           "title": {
             "anyOf": [
@@ -5650,6 +6032,11 @@
             "type": "boolean",
             "title": "Is Shared"
           },
+          "is_own_deals": {
+            "type": "boolean",
+            "title": "Is Own Deals",
+            "description": "True for the agent's own deals, such as wholesale, not a client's"
+          },
           "stages": {
             "items": {
               "$ref": "#/components/schemas/Stage"
@@ -5664,6 +6051,7 @@
           "name",
           "is_default",
           "is_shared",
+          "is_own_deals",
           "stages"
         ],
         "title": "Pipeline"

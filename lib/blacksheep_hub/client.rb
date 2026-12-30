@@ -300,6 +300,15 @@ module BlackSheepHub
     #   source
     #   probability
     #   priority
+    #   earnest_money_due_date: Earnest money and option fee
+    #   option_end_date: End of the option period
+    #   inspection_date: Inspection or walkthrough
+    #   title_commitment_due_date: Title commitment
+    #   title_objection_due_date: Title objections
+    #   financing_due_date: Financing approval
+    #   assignment_due_date: Assignment signed by
+    #   buyer_earnest_money_due_date: Your buyer's earnest money
+    #   dates_done: The dates already met. Replaces the list
     #   title (needed)
     #   value_cents
     def create(idempotency_key: nil, **body)
@@ -329,6 +338,15 @@ module BlackSheepHub
     #   source
     #   probability
     #   priority
+    #   earnest_money_due_date: Earnest money and option fee
+    #   option_end_date: End of the option period
+    #   inspection_date: Inspection or walkthrough
+    #   title_commitment_due_date: Title commitment
+    #   title_objection_due_date: Title objections
+    #   financing_due_date: Financing approval
+    #   assignment_due_date: Assignment signed by
+    #   buyer_earnest_money_due_date: Your buyer's earnest money
+    #   dates_done: The dates already met. Replaces the list
     #   title
     #   value_cents
     def update(deal_id, **body)
