@@ -9,7 +9,7 @@ require "time"
 require "uri"
 
 module BlackSheepHub
-  VERSION = "1.1.0"
+  VERSION = "1.2.0"
   BASE_URL = "https://theblacksheephub.com/api/developer/v1"
 
   # The API said no, or could not be reached (then status is 0 and code is "connection").

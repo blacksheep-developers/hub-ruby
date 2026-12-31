@@ -51,6 +51,8 @@ def every(hub)
   hub.lists.list_contacts(7, limit: 7, cursor: "0")
   hub.lists.list_contacts_all(7, limit: 7).to_a
   hub.lists.buy(7, max_leads: 7)
+  hub.homes.analyze_deal(address: "Zoë & Co", price_cents: 7, repairs_cents: 7, arv_cents: 7, as_is_cents: 7, rent_cents: 7, condition: "A", beds: 7, baths: 1.5, sqft: 7, year_built: 7)
+  hub.homes.get_property_record(address: "Zoë & Co", zip: "Zoë & Co")
   hub.account.me
   hub.account.profile
   hub.transactions.list(status: "open", limit: 7, cursor: "0")

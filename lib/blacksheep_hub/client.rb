@@ -469,6 +469,35 @@ module BlackSheepHub
     end
   end
 
+  class Homes
+    def initialize(http)
+      @http = http
+    end
+
+    # Analyze a deal. Needs `analysis:read`.
+    #   address (needed): Street, city and ZIP code: 100 Sample St, Austin, TX 78701
+    #   price_cents: What you would pay for it
+    #   repairs_cents: Repairs to make it like new, before any cushion. The agent's cushion, 10% unless they changed it, is added.
+    #   arv_cents: Worth fixed up
+    #   as_is_cents: Worth today
+    #   rent_cents: Rent a month
+    #   condition: A is like new, C needs cosmetic work, F is a gut job
+    #   beds
+    #   baths
+    #   sqft
+    #   year_built
+    def analyze_deal(**body)
+      @http.send_request("POST", "/deal-analysis", body: body)
+    end
+
+    # Look up a county property record. Needs `property:read`.
+    #   address (needed): The street address, with any unit: 100 Sample St
+    #   zip (needed): Its five digit ZIP code
+    def get_property_record(**body)
+      @http.send_request("POST", "/property-record", body: body)
+    end
+  end
+
   class Transactions
     def initialize(http)
       @http = http
@@ -557,7 +586,7 @@ module BlackSheepHub
 
   # One agent's Hub. Make a key at theblacksheephub.com/developers.
   class Client
-    attr_reader :account, :contacts, :groups, :notes, :tasks, :reminders, :pipelines, :deals, :appointments, :campaigns, :lists, :transactions, :events, :classes, :webhooks
+    attr_reader :account, :contacts, :groups, :notes, :tasks, :reminders, :pipelines, :deals, :appointments, :campaigns, :lists, :homes, :transactions, :events, :classes, :webhooks
 
     # Options: base_url, timeout (seconds) and max_retries.
     def initialize(api_key, **options)
@@ -573,6 +602,7 @@ module BlackSheepHub
       @appointments = Appointments.new(http)
       @campaigns = Campaigns.new(http)
       @lists = Lists.new(http)
+      @homes = Homes.new(http)
       @transactions = Transactions.new(http)
       @events = Events.new(http)
       @classes = Classes.new(http)

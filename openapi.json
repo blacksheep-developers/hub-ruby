@@ -3,7 +3,7 @@
   "info": {
     "title": "Black Sheep Hub API",
     "description": "Build tools for StepStone agents on their Black Sheep Hub CRM.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "servers": [
     {
@@ -2424,6 +2424,92 @@
         "description": "Needs the `leads:buy` permission: buy leads with your wallet, up to your monthly cap."
       }
     },
+    "/deal-analysis": {
+      "post": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "Analyze a deal",
+        "description": "What a house is worth, what it needs, what it rents for and how four plans come out.\n\nThe figures are estimates, not an appraisal. The sales behind them are not sent. Each agent has\n100 of these a day.\n\nNeeds the `analysis:read` permission: analyze deals: values, repairs, rent and how each plan comes out.",
+        "operationId": "analyzeDeal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealAnalysis"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "analysis:read"
+      }
+    },
+    "/property-record": {
+      "post": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "Look up a county property record",
+        "description": "The owner, mailing address, size and value the county has for one address.\n\n`not_found` says whether the county has no such address or we have not loaded that ZIP code yet.\nEach agent has 250 of these a day.\n\nNeeds the `property:read` permission: look up county records: a home's owner, mailing address, size and value.",
+        "operationId": "getPropertyRecord",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyRecord"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "property:read"
+      }
+    },
     "/me": {
       "get": {
         "tags": [
@@ -4534,6 +4620,115 @@
         ],
         "title": "Deal"
       },
+      "DealAnalysis": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "F"
+            ],
+            "title": "Condition"
+          },
+          "arv": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Estimate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Worth fixed up"
+          },
+          "as_is": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Estimate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Worth today"
+          },
+          "rent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Estimate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rent a month"
+          },
+          "repairs": {
+            "$ref": "#/components/schemas/Repairs"
+          },
+          "best_plan": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "wholesale",
+                  "flip",
+                  "rental",
+                  "wrap"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Plan"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanResult"
+            },
+            "type": "array",
+            "title": "Plans"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "description": "What to send for a fuller answer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "description": "Words to show a person beside the figures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "address",
+          "condition",
+          "arv",
+          "as_is",
+          "rent",
+          "repairs",
+          "best_plan",
+          "plans",
+          "missing",
+          "notes"
+        ],
+        "title": "DealAnalysis"
+      },
       "DealCreate": {
         "properties": {
           "description": {
@@ -4933,6 +5128,165 @@
           "next_cursor"
         ],
         "title": "DealPage"
+      },
+      "DealQuestion": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 5,
+            "title": "Address",
+            "description": "Street, city and ZIP code: 100 Sample St, Austin, TX 78701"
+          },
+          "price_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Cents",
+            "description": "What you would pay for it"
+          },
+          "repairs_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repairs Cents",
+            "description": "Repairs to make it like new, before any cushion. The agent's cushion, 10% unless they changed it, is added."
+          },
+          "arv_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arv Cents",
+            "description": "Worth fixed up"
+          },
+          "as_is_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Is Cents",
+            "description": "Worth today"
+          },
+          "rent_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent Cents",
+            "description": "Rent a month"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "F"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition",
+            "description": "A is like new, C needs cosmetic work, F is a gut job"
+          },
+          "beds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beds"
+          },
+          "baths": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "minimum": 0.5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baths"
+          },
+          "sqft": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 200.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sqft"
+          },
+          "year_built": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 1800.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Built"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "address"
+        ],
+        "title": "DealQuestion",
+        "description": "Only the address is needed. Anything you send is used instead of our own figure."
       },
       "DealUpdate": {
         "properties": {
@@ -5414,6 +5768,69 @@
           "next_cursor"
         ],
         "title": "DeliveryPage"
+      },
+      "Estimate": {
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
+          },
+          "low_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low Cents"
+          },
+          "high_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High Cents"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "sales",
+              "county",
+              "hud",
+              "investor_rule",
+              "sent"
+            ],
+            "title": "Basis",
+            "description": "sales: homes sold or leased nearby. county: the county's value. hud: HUD's fair rent. investor_rule: what a cash investor would pay. sent: your own."
+          },
+          "based_on": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Based On",
+            "description": "How many sales or leases, when basis is sales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cents",
+          "low_cents",
+          "high_cents",
+          "basis",
+          "based_on"
+        ],
+        "title": "Estimate"
       },
       "Event": {
         "properties": {
@@ -6084,6 +6501,135 @@
         ],
         "title": "PipelineList"
       },
+      "PlanResult": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "wholesale",
+              "flip",
+              "rental",
+              "wrap"
+            ],
+            "title": "Plan"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "F"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade",
+            "description": "Against the agent's own targets"
+          },
+          "profit_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Cents",
+            "description": "After every cost, over the whole plan: for a rental, the years it is kept"
+          },
+          "monthly_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Cents",
+            "description": "Cash each month, for a rental or a wrap"
+          },
+          "cash_needed_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Needed Cents"
+          },
+          "cash_on_cash_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash On Cash Pct",
+            "description": "A year's cash on the cash left in"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months",
+            "description": "How long the plan runs"
+          },
+          "max_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Price Cents",
+            "description": "The most to pay and still meet the agent's targets"
+          },
+          "why_not": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why Not",
+            "description": "What is missing, when there is no result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "grade",
+          "profit_cents",
+          "monthly_cents",
+          "cash_needed_cents",
+          "cash_on_cash_pct",
+          "months",
+          "max_price_cents",
+          "why_not"
+        ],
+        "title": "PlanResult"
+      },
       "Profile": {
         "properties": {
           "id": {
@@ -6149,6 +6695,189 @@
         ],
         "title": "Profile"
       },
+      "PropertyRecord": {
+        "properties": {
+          "county": {
+            "type": "string",
+            "title": "County"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "zip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zip"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Name"
+          },
+          "confidential": {
+            "type": "boolean",
+            "title": "Confidential",
+            "description": "The county hides this owner"
+          },
+          "mailing_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailing Address"
+          },
+          "mailing_city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailing City"
+          },
+          "mailing_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailing State"
+          },
+          "mailing_zip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailing Zip"
+          },
+          "year_built": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Built"
+          },
+          "living_sqft": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Living Sqft"
+          },
+          "land_acres": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Acres"
+          },
+          "market_value_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Value Cents",
+            "description": "The county's value"
+          },
+          "tax_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Year"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of",
+            "description": "When the county's file is from"
+          }
+        },
+        "type": "object",
+        "required": [
+          "county",
+          "address",
+          "city",
+          "zip",
+          "owner_name",
+          "confidential",
+          "mailing_address",
+          "mailing_city",
+          "mailing_state",
+          "mailing_zip",
+          "year_built",
+          "living_sqft",
+          "land_acres",
+          "market_value_cents",
+          "tax_year",
+          "as_of"
+        ],
+        "title": "PropertyRecord"
+      },
       "Purchase": {
         "properties": {
           "list_id": {
@@ -6211,6 +6940,31 @@
           "stopped_because"
         ],
         "title": "Purchase"
+      },
+      "RecordQuestion": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Address",
+            "description": "The street address, with any unit: 100 Sample St"
+          },
+          "zip": {
+            "type": "string",
+            "pattern": "^\\d{5}$",
+            "title": "Zip",
+            "description": "Its five digit ZIP code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "address",
+          "zip"
+        ],
+        "title": "RecordQuestion",
+        "description": "In the body, so an address never sits in a web log."
       },
       "Reminder": {
         "properties": {
@@ -6432,6 +7186,49 @@
         "type": "object",
         "title": "ReminderUpdate",
         "description": "Send only what changes."
+      },
+      "Repairs": {
+        "properties": {
+          "full_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Cents",
+            "description": "To make it like new"
+          },
+          "rent_ready_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent Ready Cents",
+            "description": "To make it ready to rent"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "estimate",
+              "sent"
+            ],
+            "title": "Basis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_cents",
+          "rent_ready_cents",
+          "basis"
+        ],
+        "title": "Repairs"
       },
       "Stage": {
         "properties": {
