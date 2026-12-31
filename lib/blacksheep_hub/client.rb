@@ -54,8 +54,15 @@ module BlackSheepHub
     #   zip
     #   country
     #   source: Where this person came from
+    #   marketing_channel: How your marketing reached them, like Direct mail
+    #   marketing_campaign: Which campaign, like October postcards
     #   notes
     #   type: Buyer, Seller, Lead and so on
+    #   stage: Where they are with the agent
+    #   tags: Replaces every tag
+    #   do_not_contact: true: nobody calls, texts or emails them. Only the agent can undo it.
+    #   text_opt_out: true: no more texts. Only the agent or the person can undo it.
+    #   email_opt_out: true: no more marketing email. Only the agent or the person can undo it.
     #   first_name (needed)
     def create(idempotency_key: nil, **body)
       @http.send_request("POST", "/contacts", key: idempotency_key || SecureRandom.uuid, body: body)
@@ -79,9 +86,18 @@ module BlackSheepHub
     #   zip
     #   country
     #   source: Where this person came from
+    #   marketing_channel: How your marketing reached them, like Direct mail
+    #   marketing_campaign: Which campaign, like October postcards
     #   notes
     #   type: Buyer, Seller, Lead and so on
+    #   stage: Where they are with the agent
+    #   tags: Replaces every tag
+    #   do_not_contact: true: nobody calls, texts or emails them. Only the agent can undo it.
+    #   text_opt_out: true: no more texts. Only the agent or the person can undo it.
+    #   email_opt_out: true: no more marketing email. Only the agent or the person can undo it.
     #   first_name
+    #   add_tags: Adds to their tags
+    #   remove_tags: Takes tags off
     def update(contact_id, **body)
       @http.send_request("PATCH", "/contacts/#{BlackSheepHub.part(contact_id)}", body: body)
     end
@@ -89,6 +105,12 @@ module BlackSheepHub
     # Remove a contact. Needs `contacts:write`.
     def delete(contact_id)
       @http.send_request("DELETE", "/contacts/#{BlackSheepHub.part(contact_id)}")
+    end
+
+    # Merge a duplicate into a contact. Needs `contacts:write`.
+    #   duplicate_id (needed): The contact that goes away. Everything on it moves.
+    def merge(contact_id, **body)
+      @http.send_request("POST", "/contacts/#{BlackSheepHub.part(contact_id)}/merge", body: body)
     end
   end
 
@@ -128,6 +150,32 @@ module BlackSheepHub
     # Take a contact out of a group. Needs `contacts:write`.
     def remove_contact(group_id, contact_id)
       @http.send_request("DELETE", "/groups/#{BlackSheepHub.part(group_id)}/contacts/#{BlackSheepHub.part(contact_id)}")
+    end
+  end
+
+  class Messages
+    def initialize(http)
+      @http = http
+    end
+
+    # List texts and emails with a contact. Needs `messages:read`.
+    #   limit
+    #   cursor
+    def list(contact_id, **query)
+      @http.send_request("GET", "/contacts/#{BlackSheepHub.part(contact_id)}/messages", query: query)
+    end
+
+    # List texts and emails with a contact, page after page: an Enumerator. Needs `messages:read`.
+    def all(contact_id, **query)
+      @http.pages("/contacts/#{BlackSheepHub.part(contact_id)}/messages", query)
+    end
+
+    # Send one text or email. Needs `messages:send`.
+    #   channel (needed)
+    #   text (needed): What to say. A text can be 1,200 characters at most.
+    #   subject: For an email
+    def send(contact_id, idempotency_key: nil, **body)
+      @http.send_request("POST", "/contacts/#{BlackSheepHub.part(contact_id)}/messages", key: idempotency_key || SecureRandom.uuid, body: body)
     end
   end
 
@@ -174,10 +222,16 @@ module BlackSheepHub
     #   due_date
     #   due_time: 24 hour, Central: 14:30
     #   priority
+    #   assigned_to: Someone on the agent's team, from `listTaskPeople`
     #   title (needed)
     #   contact_id
     def create(idempotency_key: nil, **body)
       @http.send_request("POST", "/tasks", key: idempotency_key || SecureRandom.uuid, body: body)
+    end
+
+    # List who a task can be given to. Needs `tasks:read`.
+    def people
+      @http.send_request("GET", "/tasks/people")
     end
 
     # Get a task. Needs `tasks:read`.
@@ -190,6 +244,7 @@ module BlackSheepHub
     #   due_date
     #   due_time: 24 hour, Central: 14:30
     #   priority
+    #   assigned_to: Someone on the agent's team, from `listTaskPeople`
     #   title
     #   completed: true finishes it, false reopens it
     def update(task_id, **body)
@@ -297,6 +352,9 @@ module BlackSheepHub
     #   asking_price_cents
     #   repair_estimate_cents
     #   offer_cash_cents
+    #   buy_price_cents: Double closing: what the agent pays the seller
+    #   resale_price_cents: Double closing: what the end buyer pays the agent
+    #   closing_costs_cents: Double closing: what both closings cost the agent
     #   source
     #   probability
     #   priority
@@ -308,6 +366,8 @@ module BlackSheepHub
     #   financing_due_date: Financing approval
     #   assignment_due_date: Assignment signed by
     #   buyer_earnest_money_due_date: Your buyer's earnest money
+    #   a_to_b_closing_date: Double closing: the agent buys from the seller
+    #   b_to_c_closing_date: Double closing: the agent resells to the end buyer
     #   dates_done: The dates already met. Replaces the list
     #   title (needed)
     #   value_cents
@@ -335,6 +395,9 @@ module BlackSheepHub
     #   asking_price_cents
     #   repair_estimate_cents
     #   offer_cash_cents
+    #   buy_price_cents: Double closing: what the agent pays the seller
+    #   resale_price_cents: Double closing: what the end buyer pays the agent
+    #   closing_costs_cents: Double closing: what both closings cost the agent
     #   source
     #   probability
     #   priority
@@ -346,6 +409,8 @@ module BlackSheepHub
     #   financing_due_date: Financing approval
     #   assignment_due_date: Assignment signed by
     #   buyer_earnest_money_due_date: Your buyer's earnest money
+    #   a_to_b_closing_date: Double closing: the agent buys from the seller
+    #   b_to_c_closing_date: Double closing: the agent resells to the end buyer
     #   dates_done: The dates already met. Replaces the list
     #   title
     #   value_cents
@@ -498,6 +563,45 @@ module BlackSheepHub
     end
   end
 
+  class Reports
+    def initialize(http)
+      @http = http
+    end
+
+    # Read the KPI dashboard, month by month. Needs `reports:read`.
+    #   from_month: A month, like 2027-03
+    #   to_month: A month, like 2027-03
+    #   source
+    def kpis(**query)
+      @http.send_request("GET", "/reports/kpis", query: query)
+    end
+
+    # Read cost, leads, deals and profit by source, channel or campaign. Needs `reports:read`.
+    #   by
+    #   period: When the people were added
+    def marketing(**query)
+      @http.send_request("GET", "/reports/marketing", query: query)
+    end
+
+    # List mail campaigns and their results. Needs `reports:read`.
+    #   limit
+    #   cursor
+    #   status
+    def mail_campaigns(**query)
+      @http.send_request("GET", "/mail-campaigns", query: query)
+    end
+
+    # List mail campaigns and their results, page after page: an Enumerator. Needs `reports:read`.
+    def mail_campaigns_all(**query)
+      @http.pages("/mail-campaigns", query)
+    end
+
+    # Get one mail campaign, piece by piece. Needs `reports:read`.
+    def mail_campaign(campaign_id)
+      @http.send_request("GET", "/mail-campaigns/#{BlackSheepHub.part(campaign_id)}")
+    end
+  end
+
   class Transactions
     def initialize(http)
       @http = http
@@ -551,7 +655,7 @@ module BlackSheepHub
 
     # Add a webhook. Needs `webhooks:manage`.
     #   url (needed): An https:// address of yours
-    #   events (needed): Any of: contact.created, contact.updated, contact.deleted, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated
+    #   events (needed): Any of: contact.created, contact.updated, contact.deleted, contact.stage_changed, contact.do_not_contact, text.received, text.sent, email.received, email.sent, note.created, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated, campaign.joined, campaign.completed, campaign.stopped
     def create(**body)
       @http.send_request("POST", "/webhooks", body: body)
     end
@@ -586,7 +690,7 @@ module BlackSheepHub
 
   # One agent's Hub. Make a key at theblacksheephub.com/developers.
   class Client
-    attr_reader :account, :contacts, :groups, :notes, :tasks, :reminders, :pipelines, :deals, :appointments, :campaigns, :lists, :homes, :transactions, :events, :classes, :webhooks
+    attr_reader :account, :contacts, :groups, :messages, :notes, :tasks, :reminders, :pipelines, :deals, :appointments, :campaigns, :lists, :homes, :reports, :transactions, :events, :classes, :webhooks
 
     # Options: base_url, timeout (seconds) and max_retries.
     def initialize(api_key, **options)
@@ -594,6 +698,7 @@ module BlackSheepHub
       @account = Account.new(http)
       @contacts = Contacts.new(http)
       @groups = Groups.new(http)
+      @messages = Messages.new(http)
       @notes = Notes.new(http)
       @tasks = Tasks.new(http)
       @reminders = Reminders.new(http)
@@ -603,6 +708,7 @@ module BlackSheepHub
       @campaigns = Campaigns.new(http)
       @lists = Lists.new(http)
       @homes = Homes.new(http)
+      @reports = Reports.new(http)
       @transactions = Transactions.new(http)
       @events = Events.new(http)
       @classes = Classes.new(http)

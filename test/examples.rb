@@ -18,6 +18,8 @@ def examples(hub)
   contact = hub.contacts.update(4021, last_name: "Garcia")
   puts "#{contact[:id]} #{contact[:first_name]}"
   hub.contacts.delete(4021)
+  contact = hub.contacts.merge(4021, duplicate_id: 4022)
+  puts "#{contact[:id]} #{contact[:first_name]}"
   hub.groups.list[:data].each do |group|
     puts "#{group[:id]} #{group[:name]}"
   end
@@ -35,6 +37,17 @@ def examples(hub)
   note = hub.notes.create(4021, text: "Left a voicemail", pinned: false)
   puts "#{note[:id]} #{note[:text]}"
   # all reads every page. list reads one.
+  hub.messages.all(4021).each do |message|
+    puts "#{message[:id]} #{message[:text]}"
+  end
+  message = hub.messages.send(
+    4021,
+    channel: "text",
+    text: "Is Thursday at 2 still good?",
+    idempotency_key: "order-1042"
+  )
+  puts "#{message[:id]} #{message[:text]}"
+  # all reads every page. list reads one.
   hub.tasks.all.each do |task|
     puts "#{task[:id]} #{task[:title]}"
   end
@@ -44,6 +57,9 @@ def examples(hub)
     due_date: "2027-03-04"
   )
   puts "#{task[:id]} #{task[:title]}"
+  hub.tasks.people[:data].each do |person|
+    puts "#{person[:id]} #{person[:name]}"
+  end
   task = hub.tasks.get(7)
   puts "#{task[:id]} #{task[:title]}"
   task = hub.tasks.update(7, description: "Ask about the roof")
@@ -144,6 +160,17 @@ def examples(hub)
   hub.classes.list[:data].each do |ce_class|
     puts "#{ce_class[:id]} #{ce_class[:name]}"
   end
+  report = hub.reports.kpis
+  puts "#{report[:from_month]} #{report[:to_month]}"
+  hub.reports.marketing[:data].each do |row|
+    puts "#{row[:name]} #{row[:profit_cents]}"
+  end
+  # mail_campaigns_all reads every page. mail_campaigns reads one.
+  hub.reports.mail_campaigns_all.each do |mail_campaign|
+    puts "#{mail_campaign[:name]} #{mail_campaign[:responses]}"
+  end
+  mail_campaign = hub.reports.mail_campaign(7)
+  puts "#{mail_campaign[:name]} #{mail_campaign[:responses]}"
   hub.webhooks.list[:data].each do |webhook|
     puts "#{webhook[:id]} #{webhook[:status]}"
   end

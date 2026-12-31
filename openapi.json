@@ -3,7 +3,7 @@
   "info": {
     "title": "Black Sheep Hub API",
     "description": "Build tools for StepStone agents on their Black Sheep Hub CRM.",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "servers": [
     {
@@ -214,7 +214,7 @@
           }
         },
         "x-permission": "contacts:write",
-        "description": "Needs the `contacts:write` permission: add, change and remove contacts and groups."
+        "description": "Needs the `contacts:write` permission: add, change, tag, merge and remove contacts and groups, and mark people do not contact."
       }
     },
     "/contacts/{contact_id}": {
@@ -318,7 +318,7 @@
           }
         },
         "x-permission": "contacts:write",
-        "description": "Needs the `contacts:write` permission: add, change and remove contacts and groups."
+        "description": "Needs the `contacts:write` permission: add, change, tag, merge and remove contacts and groups, and mark people do not contact."
       },
       "delete": {
         "tags": [
@@ -357,7 +357,65 @@
           }
         },
         "x-permission": "contacts:write",
-        "description": "Needs the `contacts:write` permission: add, change and remove contacts and groups."
+        "description": "Needs the `contacts:write` permission: add, change, tag, merge and remove contacts and groups, and mark people do not contact."
+      }
+    },
+    "/contacts/{contact_id}/merge": {
+      "post": {
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Merge a duplicate into a contact",
+        "operationId": "mergeContacts",
+        "parameters": [
+          {
+            "name": "contact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "description": "The contact's id",
+              "title": "Contact Id"
+            },
+            "description": "The contact's id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactMerge"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "contacts:write",
+        "description": "Needs the `contacts:write` permission: add, change, tag, merge and remove contacts and groups, and mark people do not contact."
       }
     },
     "/groups": {
@@ -443,7 +501,7 @@
           }
         },
         "x-permission": "contacts:write",
-        "description": "Needs the `contacts:write` permission: add, change and remove contacts and groups."
+        "description": "Needs the `contacts:write` permission: add, change, tag, merge and remove contacts and groups, and mark people do not contact."
       }
     },
     "/groups/{group_id}": {
@@ -526,7 +584,7 @@
           }
         },
         "x-permission": "contacts:write",
-        "description": "Needs the `contacts:write` permission: add, change and remove contacts and groups."
+        "description": "Needs the `contacts:write` permission: add, change, tag, merge and remove contacts and groups, and mark people do not contact."
       }
     },
     "/groups/{group_id}/contacts": {
@@ -592,7 +650,7 @@
           }
         },
         "x-permission": "contacts:write",
-        "description": "Needs the `contacts:write` permission: add, change and remove contacts and groups."
+        "description": "Needs the `contacts:write` permission: add, change, tag, merge and remove contacts and groups, and mark people do not contact."
       }
     },
     "/groups/{group_id}/contacts/{contact_id}": {
@@ -642,7 +700,7 @@
           }
         },
         "x-permission": "contacts:write",
-        "description": "Needs the `contacts:write` permission: add, change and remove contacts and groups."
+        "description": "Needs the `contacts:write` permission: add, change, tag, merge and remove contacts and groups, and mark people do not contact."
       }
     },
     "/contacts/{contact_id}/notes": {
@@ -757,6 +815,149 @@
         },
         "x-permission": "notes:write",
         "description": "Needs the `notes:write` permission: add notes and activity to your contacts."
+      }
+    },
+    "/contacts/{contact_id}/messages": {
+      "get": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "List texts and emails with a contact",
+        "operationId": "listMessages",
+        "parameters": [
+          {
+            "name": "contact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "description": "The contact's id",
+              "title": "Contact Id"
+            },
+            "description": "The contact's id"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "messages:read",
+        "description": "Needs the `messages:read` permission: read your texts and emails with your contacts."
+      },
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "Send one text or email",
+        "operationId": "sendMessage",
+        "parameters": [
+          {
+            "name": "contact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "description": "The contact's id",
+              "title": "Contact Id"
+            },
+            "description": "The contact's id"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "Do this once even if you send it twice. Any text up to 128 characters, kept 7 days."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "messages:send",
+        "description": "Needs the `messages:send` permission: send single texts and emails to your contacts, from your own number and address."
       }
     },
     "/tasks": {
@@ -929,7 +1130,40 @@
           }
         },
         "x-permission": "tasks:write",
-        "description": "Needs the `tasks:write` permission: add, change and complete tasks."
+        "description": "Needs the `tasks:write` permission: add, change, complete and remove tasks, and give them to your team."
+      }
+    },
+    "/tasks/people": {
+      "get": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "List who a task can be given to",
+        "operationId": "listTaskPeople",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskPeople"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "tasks:read",
+        "description": "Needs the `tasks:read` permission: see your tasks."
       }
     },
     "/tasks/{task_id}": {
@@ -1033,7 +1267,7 @@
           }
         },
         "x-permission": "tasks:write",
-        "description": "Needs the `tasks:write` permission: add, change and complete tasks."
+        "description": "Needs the `tasks:write` permission: add, change, complete and remove tasks, and give them to your team."
       },
       "delete": {
         "tags": [
@@ -1072,7 +1306,7 @@
           }
         },
         "x-permission": "tasks:write",
-        "description": "Needs the `tasks:write` permission: add, change and complete tasks."
+        "description": "Needs the `tasks:write` permission: add, change, complete and remove tasks, and give them to your team."
       }
     },
     "/reminders": {
@@ -1544,7 +1778,7 @@
           }
         },
         "x-permission": "deals:write",
-        "description": "Needs the `deals:write` permission: add, move and change deals."
+        "description": "Needs the `deals:write` permission: add, move, change and remove deals."
       }
     },
     "/deals/{deal_id}": {
@@ -1648,7 +1882,7 @@
           }
         },
         "x-permission": "deals:write",
-        "description": "Needs the `deals:write` permission: add, move and change deals."
+        "description": "Needs the `deals:write` permission: add, move, change and remove deals."
       },
       "delete": {
         "tags": [
@@ -1687,7 +1921,7 @@
           }
         },
         "x-permission": "deals:write",
-        "description": "Needs the `deals:write` permission: add, move and change deals."
+        "description": "Needs the `deals:write` permission: add, move, change and remove deals."
       }
     },
     "/appointments": {
@@ -2718,6 +2952,299 @@
         "description": "Needs the `classes:read` permission: see ce classes."
       }
     },
+    "/reports/kpis": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Read the KPI dashboard, month by month",
+        "description": "The last 6 months, unless you ask for others. Up to 36 at once. A deal counts once for\neach step, in the month it first got there.\n\nNeeds the `reports:read` permission: see your kpi dashboard, marketing costs and mail results.",
+        "operationId": "getKpiReport",
+        "parameters": [
+          {
+            "name": "from_month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A month, like 2027-03",
+              "title": "From Month"
+            },
+            "description": "A month, like 2027-03"
+          },
+          {
+            "name": "to_month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A month, like 2027-03",
+              "title": "To Month"
+            },
+            "description": "A month, like 2027-03"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "reports:read"
+      }
+    },
+    "/reports/marketing": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Read cost, leads, deals and profit by source, channel or campaign",
+        "description": "The people added in the period, how far they got, and everything spent on them since.\n\nNeeds the `reports:read` permission: see your kpi dashboard, marketing costs and mail results.",
+        "operationId": "getMarketingReport",
+        "parameters": [
+          {
+            "name": "by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "source",
+                "channel",
+                "campaign"
+              ],
+              "type": "string",
+              "default": "source",
+              "title": "By"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "30_days",
+                "90_days",
+                "12_months",
+                "all_time"
+              ],
+              "type": "string",
+              "description": "When the people were added",
+              "default": "12_months",
+              "title": "Period"
+            },
+            "description": "When the people were added"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketingReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "reports:read"
+      }
+    },
+    "/mail-campaigns": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "List mail campaigns and their results",
+        "operationId": "listMailCampaigns",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "active",
+                    "paused",
+                    "done",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailCampaignPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "reports:read",
+        "description": "Needs the `reports:read` permission: see your kpi dashboard, marketing costs and mail results."
+      }
+    },
+    "/mail-campaigns/{campaign_id}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Get one mail campaign, piece by piece",
+        "operationId": "getMailCampaign",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "description": "The mail campaign's id",
+              "title": "Campaign Id"
+            },
+            "description": "The mail campaign's id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailCampaignDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "reports:read",
+        "description": "Needs the `reports:read` permission: see your kpi dashboard, marketing costs and mail results."
+      }
+    },
     "/webhooks": {
       "get": {
         "tags": [
@@ -3729,6 +4256,28 @@
             ],
             "title": "Source"
           },
+          "marketing_channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Channel"
+          },
+          "marketing_campaign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Campaign"
+          },
           "type": {
             "type": "string",
             "title": "Type"
@@ -3767,6 +4316,16 @@
             "title": "Do Not Contact",
             "description": "Do not call, text or email this person"
           },
+          "text_opt_out": {
+            "type": "boolean",
+            "title": "Text Opt Out",
+            "description": "Do not text this person"
+          },
+          "email_opt_out": {
+            "type": "boolean",
+            "title": "Email Opt Out",
+            "description": "Send this person no marketing email"
+          },
           "withheld": {
             "items": {
               "type": "string"
@@ -3802,11 +4361,15 @@
           "zip",
           "country",
           "source",
+          "marketing_channel",
+          "marketing_campaign",
           "type",
           "notes",
           "tags",
           "stage",
           "do_not_contact",
+          "text_opt_out",
+          "email_opt_out",
           "withheld",
           "created_at",
           "updated_at"
@@ -3960,6 +4523,32 @@
             "title": "Source",
             "description": "Where this person came from"
           },
+          "marketing_channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Channel",
+            "description": "How your marketing reached them, like Direct mail"
+          },
+          "marketing_campaign": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Campaign",
+            "description": "Which campaign, like October postcards"
+          },
           "notes": {
             "anyOf": [
               {
@@ -3985,6 +4574,82 @@
             "title": "Type",
             "description": "Buyer, Seller, Lead and so on"
           },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "prospect",
+                  "new",
+                  "contacted",
+                  "appointment",
+                  "agreement",
+                  "closed",
+                  "nurture",
+                  "dead"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage",
+            "description": "Where they are with the agent"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags",
+            "description": "Replaces every tag"
+          },
+          "do_not_contact": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Do Not Contact",
+            "description": "true: nobody calls, texts or emails them. Only the agent can undo it."
+          },
+          "text_opt_out": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Opt Out",
+            "description": "true: no more texts. Only the agent or the person can undo it."
+          },
+          "email_opt_out": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Opt Out",
+            "description": "true: no more marketing email. Only the agent or the person can undo it."
+          },
           "first_name": {
             "type": "string",
             "maxLength": 100,
@@ -3998,6 +4663,23 @@
           "first_name"
         ],
         "title": "ContactCreate"
+      },
+      "ContactMerge": {
+        "properties": {
+          "duplicate_id": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Duplicate Id",
+            "description": "The contact that goes away. Everything on it moves."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "duplicate_id"
+        ],
+        "title": "ContactMerge"
       },
       "ContactPage": {
         "properties": {
@@ -4175,6 +4857,32 @@
             "title": "Source",
             "description": "Where this person came from"
           },
+          "marketing_channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Channel",
+            "description": "How your marketing reached them, like Direct mail"
+          },
+          "marketing_campaign": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketing Campaign",
+            "description": "Which campaign, like October postcards"
+          },
           "notes": {
             "anyOf": [
               {
@@ -4200,6 +4908,82 @@
             "title": "Type",
             "description": "Buyer, Seller, Lead and so on"
           },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "prospect",
+                  "new",
+                  "contacted",
+                  "appointment",
+                  "agreement",
+                  "closed",
+                  "nurture",
+                  "dead"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage",
+            "description": "Where they are with the agent"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags",
+            "description": "Replaces every tag"
+          },
+          "do_not_contact": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Do Not Contact",
+            "description": "true: nobody calls, texts or emails them. Only the agent can undo it."
+          },
+          "text_opt_out": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Opt Out",
+            "description": "true: no more texts. Only the agent or the person can undo it."
+          },
+          "email_opt_out": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Opt Out",
+            "description": "true: no more marketing email. Only the agent or the person can undo it."
+          },
           "first_name": {
             "anyOf": [
               {
@@ -4212,6 +4996,42 @@
               }
             ],
             "title": "First Name"
+          },
+          "add_tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Add Tags",
+            "description": "Adds to their tags"
+          },
+          "remove_tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remove Tags",
+            "description": "Takes tags off"
           }
         },
         "additionalProperties": false,
@@ -4419,6 +5239,39 @@
             ],
             "title": "Offer Cash Cents"
           },
+          "buy_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buy Price Cents"
+          },
+          "resale_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resale Price Cents"
+          },
+          "closing_costs_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closing Costs Cents"
+          },
           "source": {
             "anyOf": [
               {
@@ -4548,6 +5401,30 @@
             ],
             "title": "Buyer Earnest Money Due Date"
           },
+          "a_to_b_closing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A To B Closing Date"
+          },
+          "b_to_c_closing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B To C Closing Date"
+          },
           "dates_done": {
             "items": {
               "type": "string",
@@ -4559,7 +5436,9 @@
                 "title_objection_due_date",
                 "financing_due_date",
                 "assignment_due_date",
-                "buyer_earnest_money_due_date"
+                "buyer_earnest_money_due_date",
+                "a_to_b_closing_date",
+                "b_to_c_closing_date"
               ]
             },
             "type": "array",
@@ -4602,6 +5481,9 @@
           "asking_price_cents",
           "repair_estimate_cents",
           "offer_cash_cents",
+          "buy_price_cents",
+          "resale_price_cents",
+          "closing_costs_cents",
           "source",
           "probability",
           "priority",
@@ -4613,6 +5495,8 @@
           "financing_due_date",
           "assignment_due_date",
           "buyer_earnest_money_due_date",
+          "a_to_b_closing_date",
+          "b_to_c_closing_date",
           "dates_done",
           "archived",
           "created_at",
@@ -4908,6 +5792,48 @@
             ],
             "title": "Offer Cash Cents"
           },
+          "buy_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buy Price Cents",
+            "description": "Double closing: what the agent pays the seller"
+          },
+          "resale_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resale Price Cents",
+            "description": "Double closing: what the end buyer pays the agent"
+          },
+          "closing_costs_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closing Costs Cents",
+            "description": "Double closing: what both closings cost the agent"
+          },
           "source": {
             "anyOf": [
               {
@@ -5054,6 +5980,32 @@
             "title": "Buyer Earnest Money Due Date",
             "description": "Your buyer's earnest money"
           },
+          "a_to_b_closing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A To B Closing Date",
+            "description": "Double closing: the agent buys from the seller"
+          },
+          "b_to_c_closing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B To C Closing Date",
+            "description": "Double closing: the agent resells to the end buyer"
+          },
           "dates_done": {
             "anyOf": [
               {
@@ -5067,11 +6019,13 @@
                     "title_objection_due_date",
                     "financing_due_date",
                     "assignment_due_date",
-                    "buyer_earnest_money_due_date"
+                    "buyer_earnest_money_due_date",
+                    "a_to_b_closing_date",
+                    "b_to_c_closing_date"
                   ]
                 },
                 "type": "array",
-                "maxItems": 8
+                "maxItems": 10
               },
               {
                 "type": "null"
@@ -5467,6 +6421,48 @@
             ],
             "title": "Offer Cash Cents"
           },
+          "buy_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buy Price Cents",
+            "description": "Double closing: what the agent pays the seller"
+          },
+          "resale_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resale Price Cents",
+            "description": "Double closing: what the end buyer pays the agent"
+          },
+          "closing_costs_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closing Costs Cents",
+            "description": "Double closing: what both closings cost the agent"
+          },
           "source": {
             "anyOf": [
               {
@@ -5613,6 +6609,32 @@
             "title": "Buyer Earnest Money Due Date",
             "description": "Your buyer's earnest money"
           },
+          "a_to_b_closing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A To B Closing Date",
+            "description": "Double closing: the agent buys from the seller"
+          },
+          "b_to_c_closing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B To C Closing Date",
+            "description": "Double closing: the agent resells to the end buyer"
+          },
           "dates_done": {
             "anyOf": [
               {
@@ -5626,11 +6648,13 @@
                     "title_objection_due_date",
                     "financing_due_date",
                     "assignment_due_date",
-                    "buyer_earnest_money_due_date"
+                    "buyer_earnest_money_due_date",
+                    "a_to_b_closing_date",
+                    "b_to_c_closing_date"
                   ]
                 },
                 "type": "array",
-                "maxItems": 8
+                "maxItems": 10
               },
               {
                 "type": "null"
@@ -6137,6 +7161,278 @@
         ],
         "title": "GroupList"
       },
+      "KpiMonth": {
+        "properties": {
+          "double_closings": {
+            "type": "integer",
+            "title": "Double Closings",
+            "description": "Closed deals the agent bought and resold"
+          },
+          "commission_closings": {
+            "type": "integer",
+            "title": "Commission Closings",
+            "description": "Closings that paid a commission. The amounts are not in the API"
+          },
+          "closings_without_amount": {
+            "type": "integer",
+            "title": "Closings Without Amount",
+            "description": "Closed, and what it made is not known to this app. Never counted as 0"
+          },
+          "assignment_fees_cents": {
+            "type": "integer",
+            "title": "Assignment Fees Cents"
+          },
+          "double_closing_profit_cents": {
+            "type": "integer",
+            "title": "Double Closing Profit Cents",
+            "description": "Resale price less buy price and closing costs. Below 0 is a loss"
+          },
+          "made_cents": {
+            "type": "integer",
+            "title": "Made Cents",
+            "description": "Assignment fees plus double-closing profit"
+          },
+          "spent_cents": {
+            "type": "integer",
+            "title": "Spent Cents"
+          },
+          "qualified_leads": {
+            "type": "integer",
+            "title": "Qualified Leads"
+          },
+          "cost_per_qualified_lead_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Qualified Lead Cents"
+          },
+          "offers": {
+            "type": "integer",
+            "title": "Offers"
+          },
+          "contracts": {
+            "type": "integer",
+            "title": "Contracts"
+          },
+          "closed": {
+            "type": "integer",
+            "title": "Closed"
+          },
+          "average_assignment_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Assignment Fee Cents"
+          },
+          "average_double_closing_profit_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Double Closing Profit Cents"
+          },
+          "month": {
+            "type": "string",
+            "title": "Month",
+            "description": "Like 2027-03"
+          }
+        },
+        "type": "object",
+        "required": [
+          "double_closings",
+          "commission_closings",
+          "closings_without_amount",
+          "assignment_fees_cents",
+          "double_closing_profit_cents",
+          "made_cents",
+          "spent_cents",
+          "qualified_leads",
+          "cost_per_qualified_lead_cents",
+          "offers",
+          "contracts",
+          "closed",
+          "average_assignment_fee_cents",
+          "average_double_closing_profit_cents",
+          "month"
+        ],
+        "title": "KpiMonth"
+      },
+      "KpiNumbers": {
+        "properties": {
+          "double_closings": {
+            "type": "integer",
+            "title": "Double Closings",
+            "description": "Closed deals the agent bought and resold"
+          },
+          "commission_closings": {
+            "type": "integer",
+            "title": "Commission Closings",
+            "description": "Closings that paid a commission. The amounts are not in the API"
+          },
+          "closings_without_amount": {
+            "type": "integer",
+            "title": "Closings Without Amount",
+            "description": "Closed, and what it made is not known to this app. Never counted as 0"
+          },
+          "assignment_fees_cents": {
+            "type": "integer",
+            "title": "Assignment Fees Cents"
+          },
+          "double_closing_profit_cents": {
+            "type": "integer",
+            "title": "Double Closing Profit Cents",
+            "description": "Resale price less buy price and closing costs. Below 0 is a loss"
+          },
+          "made_cents": {
+            "type": "integer",
+            "title": "Made Cents",
+            "description": "Assignment fees plus double-closing profit"
+          },
+          "spent_cents": {
+            "type": "integer",
+            "title": "Spent Cents"
+          },
+          "qualified_leads": {
+            "type": "integer",
+            "title": "Qualified Leads"
+          },
+          "cost_per_qualified_lead_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Qualified Lead Cents"
+          },
+          "offers": {
+            "type": "integer",
+            "title": "Offers"
+          },
+          "contracts": {
+            "type": "integer",
+            "title": "Contracts"
+          },
+          "closed": {
+            "type": "integer",
+            "title": "Closed"
+          },
+          "average_assignment_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Assignment Fee Cents"
+          },
+          "average_double_closing_profit_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Double Closing Profit Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "double_closings",
+          "commission_closings",
+          "closings_without_amount",
+          "assignment_fees_cents",
+          "double_closing_profit_cents",
+          "made_cents",
+          "spent_cents",
+          "qualified_leads",
+          "cost_per_qualified_lead_cents",
+          "offers",
+          "contracts",
+          "closed",
+          "average_assignment_fee_cents",
+          "average_double_closing_profit_cents"
+        ],
+        "title": "KpiNumbers"
+      },
+      "KpiReport": {
+        "properties": {
+          "from_month": {
+            "type": "string",
+            "title": "From Month"
+          },
+          "to_month": {
+            "type": "string",
+            "title": "To Month"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/KpiMonth"
+            },
+            "type": "array",
+            "title": "Months",
+            "description": "Oldest first"
+          },
+          "total": {
+            "$ref": "#/components/schemas/KpiNumbers"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "What source can be"
+          },
+          "left_out": {
+            "type": "boolean",
+            "title": "Left Out",
+            "description": "True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_month",
+          "to_month",
+          "source",
+          "months",
+          "total",
+          "sources",
+          "left_out"
+        ],
+        "title": "KpiReport"
+      },
       "LeadList": {
         "properties": {
           "id": {
@@ -6216,6 +7512,733 @@
         ],
         "title": "LeadListPage"
       },
+      "MailCampaign": {
+        "properties": {
+          "first_mailed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Mailed On"
+          },
+          "last_mailed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Mailed On"
+          },
+          "sent": {
+            "type": "integer",
+            "title": "Sent"
+          },
+          "delivered": {
+            "type": "integer",
+            "title": "Delivered",
+            "description": "Pieces that reached the mailbox"
+          },
+          "delivered_estimated": {
+            "type": "integer",
+            "title": "Delivered Estimated",
+            "description": "How many of delivered had no scan, so the date is worked out"
+          },
+          "returned": {
+            "type": "integer",
+            "title": "Returned",
+            "description": "Pieces the post office sent back"
+          },
+          "responses": {
+            "type": "integer",
+            "title": "Responses",
+            "description": "Owners who opened the piece's link, or answered within 90 days of it"
+          },
+          "appointments": {
+            "type": "integer",
+            "title": "Appointments"
+          },
+          "deals": {
+            "type": "integer",
+            "title": "Deals"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          },
+          "cost_per_response_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Response Cents"
+          },
+          "cost_per_deal_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Deal Cents"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "paused",
+              "done",
+              "archived"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "left_out": {
+            "type": "boolean",
+            "title": "Left Out",
+            "description": "True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_mailed_on",
+          "last_mailed_on",
+          "sent",
+          "delivered",
+          "delivered_estimated",
+          "returned",
+          "responses",
+          "appointments",
+          "deals",
+          "cost_cents",
+          "cost_per_response_cents",
+          "cost_per_deal_cents",
+          "id",
+          "name",
+          "status",
+          "created_at",
+          "started_at",
+          "left_out"
+        ],
+        "title": "MailCampaign"
+      },
+      "MailCampaignDetail": {
+        "properties": {
+          "first_mailed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Mailed On"
+          },
+          "last_mailed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Mailed On"
+          },
+          "sent": {
+            "type": "integer",
+            "title": "Sent"
+          },
+          "delivered": {
+            "type": "integer",
+            "title": "Delivered",
+            "description": "Pieces that reached the mailbox"
+          },
+          "delivered_estimated": {
+            "type": "integer",
+            "title": "Delivered Estimated",
+            "description": "How many of delivered had no scan, so the date is worked out"
+          },
+          "returned": {
+            "type": "integer",
+            "title": "Returned",
+            "description": "Pieces the post office sent back"
+          },
+          "responses": {
+            "type": "integer",
+            "title": "Responses",
+            "description": "Owners who opened the piece's link, or answered within 90 days of it"
+          },
+          "appointments": {
+            "type": "integer",
+            "title": "Appointments"
+          },
+          "deals": {
+            "type": "integer",
+            "title": "Deals"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          },
+          "cost_per_response_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Response Cents"
+          },
+          "cost_per_deal_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Deal Cents"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "paused",
+              "done",
+              "archived"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "left_out": {
+            "type": "boolean",
+            "title": "Left Out",
+            "description": "True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/MailStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_mailed_on",
+          "last_mailed_on",
+          "sent",
+          "delivered",
+          "delivered_estimated",
+          "returned",
+          "responses",
+          "appointments",
+          "deals",
+          "cost_cents",
+          "cost_per_response_cents",
+          "cost_per_deal_cents",
+          "id",
+          "name",
+          "status",
+          "created_at",
+          "started_at",
+          "left_out",
+          "steps"
+        ],
+        "title": "MailCampaignDetail"
+      },
+      "MailCampaignPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MailCampaign"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "title": "MailCampaignPage"
+      },
+      "MailStep": {
+        "properties": {
+          "first_mailed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Mailed On"
+          },
+          "last_mailed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Mailed On"
+          },
+          "sent": {
+            "type": "integer",
+            "title": "Sent"
+          },
+          "delivered": {
+            "type": "integer",
+            "title": "Delivered",
+            "description": "Pieces that reached the mailbox"
+          },
+          "delivered_estimated": {
+            "type": "integer",
+            "title": "Delivered Estimated",
+            "description": "How many of delivered had no scan, so the date is worked out"
+          },
+          "returned": {
+            "type": "integer",
+            "title": "Returned",
+            "description": "Pieces the post office sent back"
+          },
+          "responses": {
+            "type": "integer",
+            "title": "Responses",
+            "description": "Owners who opened the piece's link, or answered within 90 days of it"
+          },
+          "appointments": {
+            "type": "integer",
+            "title": "Appointments"
+          },
+          "deals": {
+            "type": "integer",
+            "title": "Deals"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          },
+          "cost_per_response_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Response Cents"
+          },
+          "cost_per_deal_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Deal Cents"
+          },
+          "step": {
+            "type": "integer",
+            "title": "Step",
+            "description": "1 is the first piece"
+          },
+          "delay_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delay Days",
+            "description": "Days after the piece before it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_mailed_on",
+          "last_mailed_on",
+          "sent",
+          "delivered",
+          "delivered_estimated",
+          "returned",
+          "responses",
+          "appointments",
+          "deals",
+          "cost_cents",
+          "cost_per_response_cents",
+          "cost_per_deal_cents",
+          "step",
+          "delay_days"
+        ],
+        "title": "MailStep"
+      },
+      "MarketingNumbers": {
+        "properties": {
+          "double_closings": {
+            "type": "integer",
+            "title": "Double Closings",
+            "description": "Closed deals the agent bought and resold"
+          },
+          "commission_closings": {
+            "type": "integer",
+            "title": "Commission Closings",
+            "description": "Closings that paid a commission. The amounts are not in the API"
+          },
+          "closings_without_amount": {
+            "type": "integer",
+            "title": "Closings Without Amount",
+            "description": "Closed, and what it made is not known to this app. Never counted as 0"
+          },
+          "assignment_fees_cents": {
+            "type": "integer",
+            "title": "Assignment Fees Cents"
+          },
+          "double_closing_profit_cents": {
+            "type": "integer",
+            "title": "Double Closing Profit Cents",
+            "description": "Resale price less buy price and closing costs. Below 0 is a loss"
+          },
+          "made_cents": {
+            "type": "integer",
+            "title": "Made Cents",
+            "description": "Assignment fees plus double-closing profit"
+          },
+          "people": {
+            "type": "integer",
+            "title": "People"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "appointments": {
+            "type": "integer",
+            "title": "Appointments"
+          },
+          "contracts": {
+            "type": "integer",
+            "title": "Contracts"
+          },
+          "closed": {
+            "type": "integer",
+            "title": "Closed"
+          },
+          "spent_cents": {
+            "type": "integer",
+            "title": "Spent Cents"
+          },
+          "cost_per_lead_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Lead Cents"
+          },
+          "cost_per_closing_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Closing Cents"
+          },
+          "profit_cents": {
+            "type": "integer",
+            "title": "Profit Cents",
+            "description": "made_cents less spent_cents. Commissions are not in it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "double_closings",
+          "commission_closings",
+          "closings_without_amount",
+          "assignment_fees_cents",
+          "double_closing_profit_cents",
+          "made_cents",
+          "people",
+          "leads",
+          "appointments",
+          "contracts",
+          "closed",
+          "spent_cents",
+          "cost_per_lead_cents",
+          "cost_per_closing_cents",
+          "profit_cents"
+        ],
+        "title": "MarketingNumbers"
+      },
+      "MarketingReport": {
+        "properties": {
+          "by": {
+            "type": "string",
+            "enum": [
+              "source",
+              "channel",
+              "campaign"
+            ],
+            "title": "By"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "30_days",
+              "90_days",
+              "12_months",
+              "all_time"
+            ],
+            "title": "Period"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MarketingRow"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Most profit first"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MarketingNumbers"
+          },
+          "left_out": {
+            "type": "boolean",
+            "title": "Left Out",
+            "description": "True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "by",
+          "period",
+          "data",
+          "total",
+          "left_out",
+          "next_cursor"
+        ],
+        "title": "MarketingReport"
+      },
+      "MarketingRow": {
+        "properties": {
+          "double_closings": {
+            "type": "integer",
+            "title": "Double Closings",
+            "description": "Closed deals the agent bought and resold"
+          },
+          "commission_closings": {
+            "type": "integer",
+            "title": "Commission Closings",
+            "description": "Closings that paid a commission. The amounts are not in the API"
+          },
+          "closings_without_amount": {
+            "type": "integer",
+            "title": "Closings Without Amount",
+            "description": "Closed, and what it made is not known to this app. Never counted as 0"
+          },
+          "assignment_fees_cents": {
+            "type": "integer",
+            "title": "Assignment Fees Cents"
+          },
+          "double_closing_profit_cents": {
+            "type": "integer",
+            "title": "Double Closing Profit Cents",
+            "description": "Resale price less buy price and closing costs. Below 0 is a loss"
+          },
+          "made_cents": {
+            "type": "integer",
+            "title": "Made Cents",
+            "description": "Assignment fees plus double-closing profit"
+          },
+          "people": {
+            "type": "integer",
+            "title": "People"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "appointments": {
+            "type": "integer",
+            "title": "Appointments"
+          },
+          "contracts": {
+            "type": "integer",
+            "title": "Contracts"
+          },
+          "closed": {
+            "type": "integer",
+            "title": "Closed"
+          },
+          "spent_cents": {
+            "type": "integer",
+            "title": "Spent Cents"
+          },
+          "cost_per_lead_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Lead Cents"
+          },
+          "cost_per_closing_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Closing Cents"
+          },
+          "profit_cents": {
+            "type": "integer",
+            "title": "Profit Cents",
+            "description": "made_cents less spent_cents. Commissions are not in it"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The source, channel or campaign, or \"Not recorded\""
+          }
+        },
+        "type": "object",
+        "required": [
+          "double_closings",
+          "commission_closings",
+          "closings_without_amount",
+          "assignment_fees_cents",
+          "double_closing_profit_cents",
+          "made_cents",
+          "people",
+          "leads",
+          "appointments",
+          "contracts",
+          "closed",
+          "spent_cents",
+          "cost_per_lead_cents",
+          "cost_per_closing_cents",
+          "profit_cents",
+          "name"
+        ],
+        "title": "MarketingRow"
+      },
       "Me": {
         "properties": {
           "app": {
@@ -6268,6 +8291,151 @@
           "spent_this_month_cents"
         ],
         "title": "Me"
+      },
+      "Message": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "contact_id": {
+            "type": "integer",
+            "title": "Contact Id"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "text",
+              "email"
+            ],
+            "title": "Channel"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "received"
+            ],
+            "title": "Direction"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "sent_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "app",
+                  "automatic"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent By",
+            "description": "Who sent it, when it was sent"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "contact_id",
+          "channel",
+          "direction",
+          "subject",
+          "text",
+          "sent_by",
+          "created_at"
+        ],
+        "title": "Message"
+      },
+      "MessageCreate": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "text",
+              "email"
+            ],
+            "title": "Channel"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Text",
+            "description": "What to say. A text can be 1,200 characters at most."
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject",
+            "description": "For an email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel",
+          "text"
+        ],
+        "title": "MessageCreate",
+        "description": "Goes out from the agent's own number or email address, as the agent."
+      },
+      "MessagePage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "title": "MessagePage"
       },
       "NewWebhook": {
         "properties": {
@@ -7332,6 +9500,18 @@
             ],
             "title": "Contact Id"
           },
+          "assigned_to": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To",
+            "description": "Who it is for"
+          },
           "completed_at": {
             "anyOf": [
               {
@@ -7365,6 +9545,7 @@
           "due_date",
           "due_time",
           "contact_id",
+          "assigned_to",
           "completed_at",
           "created_at",
           "updated_at"
@@ -7427,6 +9608,20 @@
             ],
             "title": "Priority"
           },
+          "assigned_to": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To",
+            "description": "Someone on the agent's team, from `listTaskPeople`"
+          },
           "title": {
             "type": "string",
             "maxLength": 255,
@@ -7481,6 +9676,58 @@
           "next_cursor"
         ],
         "title": "TaskPage"
+      },
+      "TaskPeople": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TaskPerson"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "title": "TaskPeople"
+      },
+      "TaskPerson": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_agent": {
+            "type": "boolean",
+            "title": "Is Agent",
+            "description": "The agent this app works for"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "is_agent"
+        ],
+        "title": "TaskPerson"
       },
       "TaskUpdate": {
         "properties": {
@@ -7537,6 +9784,20 @@
               }
             ],
             "title": "Priority"
+          },
+          "assigned_to": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To",
+            "description": "Someone on the agent's team, from `listTaskPeople`"
           },
           "title": {
             "anyOf": [
@@ -7730,10 +9991,10 @@
               "type": "string"
             },
             "type": "array",
-            "maxItems": 12,
+            "maxItems": 22,
             "minItems": 1,
             "title": "Events",
-            "description": "Any of: contact.created, contact.updated, contact.deleted, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated"
+            "description": "Any of: contact.created, contact.updated, contact.deleted, contact.stage_changed, contact.do_not_contact, text.received, text.sent, email.received, email.sent, note.created, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated, campaign.joined, campaign.completed, campaign.stopped"
           }
         },
         "additionalProperties": false,
